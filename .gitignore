@@ -1,0 +1,36 @@
+.env
+backend/.env
+frontend/.env
+__pycache__/
+*.pyc
+
+# Python
+*.pyo
+*.pyd
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+backend/.venv/
+
+# Frontend / Node
+frontend/node_modules/
+node_modules/
+dist/
+build/
+.vite/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

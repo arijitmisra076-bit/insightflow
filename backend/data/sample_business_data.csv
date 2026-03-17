@@ -1,0 +1,13 @@
+customer_name,product_name,product_category,sales_region,campaign_type,purchase_date,revenue,roi,ctr,open_rate,conversion_rate
+Acme Corp,Analytics Pro,Enterprise,West,Email,2025-01-15,18200,0.31,0.18,0.52,0.24
+Nova Retail,Growth Suite,Retail,East,Social,2025-02-08,9400,0.24,0.12,0.41,0.18
+Zenith Labs,Analytics Pro,Enterprise,North,Paid Search,2025-03-22,22100,0.36,0.21,0.57,0.27
+BluePeak,Commerce IQ,Ecommerce,West,Email,2025-04-04,12700,0.29,0.14,0.48,0.22
+Aster Media,Growth Suite,Marketing,South,Affiliate,2025-05-17,11100,0.27,0.11,0.43,0.19
+Horizon Foods,Retail Pulse,Retail,East,Email,2025-06-29,15750,0.32,0.17,0.5,0.23
+Terra Systems,Analytics Pro,Enterprise,West,Paid Search,2025-07-13,24880,0.39,0.22,0.6,0.29
+Vertex Health,Care Insight,Healthcare,North,Social,2025-08-02,13420,0.26,0.13,0.46,0.2
+Luma Fashion,Commerce IQ,Ecommerce,South,Influencer,2025-09-19,16690,0.28,0.16,0.49,0.21
+Core Finance,Risk Lens,Finance,West,Email,2025-10-06,21240,0.34,0.19,0.55,0.25
+Acme Corp,Analytics Pro,Enterprise,West,Email,2025-11-11,19820,0.33,0.2,0.56,0.26
+Nova Retail,Retail Pulse,Retail,East,Social,2025-12-20,10350,0.25,0.12,0.42,0.18

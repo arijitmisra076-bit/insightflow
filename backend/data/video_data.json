@@ -1,0 +1,72 @@
+[
+  {
+    "timestamp": "2024-09-14 05:08:02",
+    "video_id": "VID_589765",
+    "category": "Vlogs",
+    "language": "Japanese",
+    "region": "PK",
+    "duration_sec": 873,
+    "views": 6826,
+    "likes": 396,
+    "comments": 34,
+    "shares": 31,
+    "sentiment_score": -0.082,
+    "ads_enabled": true
+  },
+  {
+    "timestamp": "2025-08-09 12:23:26",
+    "video_id": "VID_577279",
+    "category": "Tech Reviews",
+    "language": "Urdu",
+    "region": "UK",
+    "duration_sec": 2335,
+    "views": 11371,
+    "likes": 402,
+    "comments": 26,
+    "shares": 19,
+    "sentiment_score": -0.873,
+    "ads_enabled": false
+  },
+  {
+    "timestamp": "2024-03-04 14:39:48",
+    "video_id": "VID_890301",
+    "category": "Gaming",
+    "language": "English",
+    "region": "BR",
+    "duration_sec": 1895,
+    "views": 7509,
+    "likes": 730,
+    "comments": 45,
+    "shares": 25,
+    "sentiment_score": -0.764,
+    "ads_enabled": true
+  },
+  {
+    "timestamp": "2025-05-04 11:05:26",
+    "video_id": "VID_613444",
+    "category": "Education",
+    "language": "Urdu",
+    "region": "PK",
+    "duration_sec": 841,
+    "views": 17361,
+    "likes": 1302,
+    "comments": 122,
+    "shares": 25,
+    "sentiment_score": -0.788,
+    "ads_enabled": true
+  },
+  {
+    "timestamp": "2024-09-22 20:22:31",
+    "video_id": "VID_674364",
+    "category": "News",
+    "language": "Arabic",
+    "region": "BR",
+    "duration_sec": 729,
+    "views": 7199,
+    "likes": 219,
+    "comments": 67,
+    "shares": 55,
+    "sentiment_score": 0.539,
+    "ads_enabled": false
+  }
+]
