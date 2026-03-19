@@ -32,6 +32,8 @@ set GEMINI_MODEL=gemini-1.5-flash
 set DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/insightflow
 ```
 
+You can also place these in `backend/.env`. That file is loaded automatically by the backend at startup.
+
 If `DATABASE_URL` is not set, the backend uses local SQLite for a zero-setup demo.
 
 ### Frontend
@@ -46,4 +48,11 @@ Optional frontend environment variable:
 
 ```bash
 set VITE_API_BASE_URL=http://127.0.0.1:8000
+```
+
+For local demo stability, use one of these matching frontend origins:
+
+```bash
+http://localhost:5173
+http://127.0.0.1:5173
 ```

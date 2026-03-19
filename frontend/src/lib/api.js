@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const baseURL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
+const baseURL = import.meta.env.VITE_API_BASE_URL || "";
 
 const api = axios.create({
   baseURL
@@ -9,29 +9,17 @@ const api = axios.create({
 export const fetchDefaultDashboard = async () => (await api.get("/dashboard/default")).data;
 export const fetchDatasets = async () => (await api.get("/datasets")).data;
 export const fetchDatasetDetail = async (datasetId) => (await api.get(`/datasets/${datasetId}`)).data;
-export const runInsightQuery = async (payload) => {
-  const response = await fetch(`${baseURL}/query`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      question: payload.question || payload.query || "",
-      datasetId: payload.datasetId,
-      filters: payload.filters || {}
-    })
-  });
-
-  if (!response.ok) {
-    throw new Error(`Query failed with status ${response.status}`);
-  }
-
-  return response.json();
-};
+export const runInsightQuery = async (payload) => (
+  await api.post("/query", {
+    question: payload.question || payload.query || "",
+    datasetId: payload.datasetId,
+    filters: payload.filters || {}
+  })
+).data;
 export const uploadDataset = async (file) => {
   const formData = new FormData();
   formData.append("file", file);
-  return (await api.post("/upload", formData, { headers: { "Content-Type": "multipart/form-data" } })).data;
+  return (await api.post("/upload", formData)).data;
 };
 export const fetchDrilldown = async (params) => (await api.get("/drilldown", { params })).data;
 

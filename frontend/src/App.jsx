@@ -3,19 +3,21 @@ import toast from "react-hot-toast";
 import ChartCard from "./charts/ChartCard";
 import Header from "./components/Header";
 import KpiCard from "./components/KpiCard";
-import Sidebar from "./components/Sidebar";
+//import Sidebar from "./components/Sidebar";
 import FiltersBar from "./dashboard/FiltersBar";
 import InsightsPanel from "./dashboard/InsightsPanel";
 import { exportDashboard } from "./lib/export";
 import { fetchDatasetDetail, fetchDatasets, fetchDefaultDashboard, fetchDrilldown, runInsightQuery, uploadDataset } from "./lib/api";
 import DataTable from "./reports/DataTable";
 import UploadPanel from "./upload/UploadPanel";
-import { useVoiceQuery } from "./voice/useVoiceQuery";
 
 const defaultPrompt = "Which category has the most views";
 const exportOptions = ["PDF Report", "CSV", "Excel", "PNG Image"];
 
 function buildChartFromFlatResponse(result) {
+  if (result?.chart_type === "none") {
+    return [];
+  }
   if (!result?.labels?.length || !result?.values?.length) {
     return [];
   }
@@ -41,6 +43,18 @@ function buildChartFromFlatResponse(result) {
 }
 
 function normalizeDashboardResponse(result, previousDashboard) {
+  if (result?.chart_type === "none") {
+    return {
+      ...(previousDashboard || {}),
+      charts: [],
+      insights: [result.summary || "Sorry, your prompt is not correct. Try another query."],
+      suggestedQuestions: result.suggestions || previousDashboard?.suggestedQuestions || [],
+      title: result.title || "Invalid Query",
+      chart_type: "none",
+      labels: [],
+      values: []
+    };
+  }
   if (result?.dashboard) {
     return result.dashboard;
   }
@@ -66,6 +80,7 @@ export default function App() {
   const [activeDatasetId, setActiveDatasetId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
+  const invalidPrompt = dashboard?.chart_type === "none";
 
   useEffect(() => {
     const loadDefault = async () => {
@@ -83,7 +98,8 @@ export default function App() {
         setActiveDatasetId(dashboardData.dataset.id);
         setDatasets(datasetsData);
       } catch (error) {
-        toast.error("Failed to load InsightFlow dashboard.");
+        const message = error?.response?.data?.detail || error?.message || "Failed to load InsightFlow dashboard.";
+        toast.error(message);
       } finally {
         setLoading(false);
       }
@@ -100,13 +116,17 @@ export default function App() {
         query: incomingQuery,
         filters: incomingFilters
       });
+      if (result.chart_type === "none") {
+        setDashboard((currentDashboard) => normalizeDashboardResponse(result, currentDashboard));
+        return;
+      }
       if (result.error) {
         toast.error(result.error);
         return;
       }
       setDashboard((currentDashboard) => normalizeDashboardResponse(result, currentDashboard));
     } catch (error) {
-      toast.error("Failed to run AI query.");
+      toast.error(error?.message || "Failed to run AI query.");
     } finally {
       setLoading(false);
     }
@@ -140,7 +160,8 @@ export default function App() {
       toast.success("Dataset uploaded and analyzed.");
       setDatasets(await fetchDatasets());
     } catch (error) {
-      toast.error("Dataset upload failed.");
+      const message = error?.response?.data?.detail || error?.message || "Dataset upload failed.";
+      toast.error(message);
     } finally {
       setUploading(false);
     }
@@ -165,7 +186,8 @@ export default function App() {
         setDashboard((currentDashboard) => normalizeDashboardResponse(result, currentDashboard));
       }
     } catch (error) {
-      toast.error("Failed to switch datasets.");
+      const message = error?.response?.data?.detail || error?.message || "Failed to switch datasets.";
+      toast.error(message);
     } finally {
       setLoading(false);
     }
@@ -176,7 +198,8 @@ export default function App() {
     try {
       setDrilldown(await fetchDrilldown({ dataset_id: activeDatasetId, chart_id: chartId, label }));
     } catch (error) {
-      toast.error("Unable to load drill-down insights.");
+      const message = error?.response?.data?.detail || error?.message || "Unable to load drill-down insights.";
+      toast.error(message);
     }
   };
 
@@ -189,22 +212,16 @@ export default function App() {
     }
   };
 
-  const { isListening, startListening } = useVoiceQuery(async (transcript) => {
-    setQuery(transcript);
-    await handleGenerateDashboard(transcript, filters);
-  });
-
   return (
     <div className="min-h-screen bg-page px-4 py-6 text-white md:px-6 xl:px-8">
-      <div className="mx-auto flex max-w-[1680px] gap-6">
-        <Sidebar />
+      <div className="mx-auto flex max-w-[1680px]">
+        {/* <div className="mx-auto flex max-w-[1680px] gap-6"> */}
+        {/* <Sidebar /> */}
         <main ref={dashboardRef} className="flex-1 space-y-6">
           <Header
             query={query}
             setQuery={setQuery}
             onSubmit={handleSubmit}
-            isListening={isListening}
-            onVoice={startListening}
             suggestions={dashboard?.suggestedQuestions || []}
             onSuggestionClick={handleSuggestionClick}
           />
@@ -222,6 +239,23 @@ export default function App() {
                   <ChartCard key={chart.id} chart={chart} onDrilldown={handleDrilldown} />
                 ))}
               </div>
+              {invalidPrompt && (
+                <div className="glass rounded-[28px] p-6">
+                  <h3 className="text-lg font-semibold text-white">Query Help</h3>
+                  <p className="mt-2 text-sm text-slate-300">
+                    Sorry, your prompt is not correct. Try something like:
+                  </p>
+                  <div className="mt-4 space-y-2 text-sm text-slate-200">
+                    {(dashboard?.suggestedQuestions?.length ? dashboard.suggestedQuestions : [
+                      "Show views by category",
+                      "Show top videos",
+                      "Show engagement by region"
+                    ]).map((item) => (
+                      <p key={item}>• {item}</p>
+                    ))}
+                  </div>
+                </div>
+              )}
               <DataTable rows={dashboard?.table || []} />
             </section>
 
@@ -268,7 +302,7 @@ export default function App() {
 
           {loading && (
             <div className="glass fixed bottom-6 right-6 rounded-2xl px-4 py-3 text-sm text-slate-200 shadow-glow">
-              Building AI analytics dashboard...
+              Generating insights...
             </div>
           )}
         </main>

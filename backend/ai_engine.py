@@ -2,13 +2,13 @@ from __future__ import annotations
 
 import json
 import os
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 import google.generativeai as genai
-import pandas as pd
 
-from query_engine import SchemaRoles, chart_selection_for_query, safe_metric_column
+from query_engine import SchemaRoles
 
 
 def load_local_env() -> None:
@@ -40,14 +40,27 @@ def gemini_client():
 def rule_based_intent(query: str, schema: dict[str, Any]) -> dict[str, Any]:
     lowered = query.lower()
     filters: dict[str, Any] = {}
+    current_year = datetime.now().year
     if "last year" in lowered:
-        filters["year"] = pd.Timestamp.utcnow().year - 1
+        filters["year"] = current_year - 1
     if "this year" in lowered:
-        filters["year"] = pd.Timestamp.utcnow().year
-    for month_index, month_name in enumerate(
-        ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"],
-        start=1,
-    ):
+        filters["year"] = current_year
+
+    month_names = [
+        "january",
+        "february",
+        "march",
+        "april",
+        "may",
+        "june",
+        "july",
+        "august",
+        "september",
+        "october",
+        "november",
+        "december",
+    ]
+    for month_index, month_name in enumerate(month_names, start=1):
         if month_name in lowered:
             filters["month"] = month_index
             break
@@ -121,50 +134,23 @@ def query_supported(query: str, schema: dict[str, Any]) -> tuple[bool, str | Non
     return True, None
 
 
-def generate_insights(df: pd.DataFrame, roles: SchemaRoles) -> list[str]:
-    insights: list[str] = []
-    metric = safe_metric_column(df, roles)
-    if metric and roles.date_columns and not df.empty:
-        quarterly = (
-            df.dropna(subset=[roles.date_columns[0]])
-            .assign(period=df[roles.date_columns[0]].dt.to_period("Q").astype(str))
-            .groupby("period")[metric]
-            .sum()
-            .sort_index()
-        )
-        if len(quarterly) >= 2 and quarterly.iloc[-2] != 0:
-            growth = ((quarterly.iloc[-1] - quarterly.iloc[-2]) / quarterly.iloc[-2]) * 100
-            insights.append(f"Revenue changed {growth:.0f} percent compared to the previous quarter.")
-
-    if roles.product_column and metric and not df.empty:
-        product = df.groupby(roles.product_column)[metric].sum().sort_values(ascending=False)
-        if not product.empty:
-            insights.append(f"{product.index[0]} generated the highest revenue.")
-
-    if roles.region_column and metric and not df.empty:
-        region = df.groupby(roles.region_column)[metric].sum().sort_values(ascending=False)
-        if not region.empty and region.sum() > 0:
-            share = (region.iloc[0] / region.sum()) * 100
-            insights.append(f"{region.index[0]} region contributes {share:.0f} percent of total revenue.")
-
-    if roles.date_columns and not df.empty:
-        month_name = (
-            df.dropna(subset=[roles.date_columns[0]])
-            .assign(month=df[roles.date_columns[0]].dt.month_name())
-            .groupby("month")
-            .size()
-            .sort_values(ascending=False)
-        )
-        if not month_name.empty:
-            insights.append(f"Customer purchases peak in {month_name.index[0]}.")
-
-    return insights[:4]
-
-
 def explain_dashboard(query: str, roles: SchemaRoles) -> dict[str, str]:
-    selection = chart_selection_for_query(query, roles)
+    lowered = query.lower()
+    if "trend" in lowered or "time" in lowered or "monthly" in lowered:
+        chart_type = "Line Chart"
+        reason = "Time-based analysis is best shown as a line chart."
+    elif "region" in lowered:
+        chart_type = "Pie Chart"
+        reason = "Regional distribution is easy to compare with a pie chart."
+    elif "video" in lowered and ("top" in lowered or "highest" in lowered):
+        chart_type = "Bar Chart"
+        reason = "Ranked video comparisons work well with bar charts."
+    else:
+        chart_type = "Bar Chart"
+        reason = "Category comparisons are stable and readable in a bar chart."
+
     return {
         "query_interpreted_as": query,
-        "selected_visualization": f'{selection["type"].title()} Chart',
-        "reason": selection["reason"],
+        "selected_visualization": chart_type,
+        "reason": reason,
     }

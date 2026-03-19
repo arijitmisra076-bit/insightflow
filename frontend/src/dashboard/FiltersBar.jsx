@@ -3,13 +3,12 @@ export default function FiltersBar({ filters, options, onChange }) {
     { key: "year", label: "Year" },
     { key: "month", label: "Month" },
     { key: "region", label: "Region" },
-    { key: "product_category", label: "Product Category" },
-    { key: "campaign_type", label: "Campaign Type" }
+    { key: "category", label: "Category" }
   ];
 
   return (
     <div className="glass rounded-[28px] p-4">
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
         {configs.map(({ key, label }) => (
           <label key={key} className="flex flex-col gap-2">
             <span className="text-sm text-slate-400">{label}</span>
